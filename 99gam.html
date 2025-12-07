@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>吉伊卡哇九九乘法大冒險</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 吉伊卡哇主題配色變數 --- */
+        :root {
+            --bg-pink: #fff0f5;
+            --chiikawa-white: #ffffff;
+            --hachi-blue: #89CFF0; /* 更柔和的天藍 */
+            --usagi-yellow: #FFFACD;
+            --text-brown: #5D4037;
+            --accent-pink: #FF9AA2;
+            --success-green: #B5EAD7;
+            --shadow-color: rgba(93, 64, 55, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; 
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent; /* 移除手機點擊藍框 */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "M PLUS Rounded 1c", sans-serif;
+            /* 背景加入淡淡的方格紋路，像筆記本 */
+            background-color: var(--bg-pink);
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.5) 2px, transparent 2px);
+            background-size: 30px 30px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-brown);
+            overflow: hidden;
+            padding-bottom: 20px; /* 底部留白 */
+        }
+
+        /* --- 頂部計分板 --- */
+        .header {
+            width: 92%;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            margin-top: 15px;
+            border: 3px solid white;
+        }
+
+        .score-box {
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .combo-badge {
+            background: var(--accent-pink);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* --- 中央題目區 --- */
+        .question-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .character-avatar {
+            font-size: 5.5rem;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 8px 5px rgba(0,0,0,0.1));
+            animation: bounce 2s infinite ease-in-out;
+            z-index: 2;
+        }
+
+        .question-card {
+            background: white;
+            padding: 20px 50px;
+            border-radius: 40px;
+            box-shadow: 0 10px 0 var(--hachi-blue), 0 15px 15px rgba(0,0,0,0.1);
+            border: 5px solid white;
+            position: relative;
+            transform: translateY(-10px);
+            z-index: 1;
+        }
+
+        .question-text {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: var(--text-brown);
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        /* --- 選項按鈕區 --- */
+        .options-container {
+            width: 100%;
+            padding: 0 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            border: none;
+            color: var(--text-brown);
+            font-size: 2.2rem;
+            font-weight: 800;
+            padding: 18px;
+            border-radius: 30px;
+            width: 100%;
+            transition: all 0.1s;
+            cursor: pointer;
+            position: relative;
+            font-family: "M PLUS Rounded 1c", sans-serif;
+            /* 讓按鈕看起來像軟糖 */
+            border: 4px solid white;
+        }
+
+        /* 吉伊卡哇風格配色按鈕 */
+        .option-btn:nth-child(1) { 
+            background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
+            box-shadow: 0 8px 0 #dcdcdc, 0 12px 10px rgba(0,0,0,0.1);
+        }
+        .option-btn:nth-child(2) { 
+            background: linear-gradient(to bottom, var(--hachi-blue) 0%, #76bce0 100%);
+            color: white;
+            box-shadow: 0 8px 0 #5ba4cc, 0 12px 10px rgba(0,0,0,0.1);
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+        }
+        .option-btn:nth-child(3) { 
+            background: linear-gradient(to bottom, var(--usagi-yellow) 0%, #fdf5a8 100%);
+            box-shadow: 0 8px 0 #e0d472, 0 12px 10px rgba(0,0,0,0.1);
+        }
+
+        .option-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 transparent !important;
+        }
+
+        /* --- 動畫特效 --- */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            background: #FFCDD2 !important; /* 錯誤變紅 */
+            box-shadow: 0 8px 0 #E57373 !important;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        /* --- 全螢幕回饋遮罩 --- */
+        #feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        #feedback-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .feedback-emoji {
+            font-size: 7rem;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feedback-text {
+            font-size: 2.5rem;
+            color: var(--accent-pink);
+            font-weight: 900;
+            margin-top: 10px;
+            text-align: center;
+            line-height: 1.2;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        @keyframes slideUp {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 背景裝飾雲朵 */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            z-index: -1;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* 簡單的彩帶特效 CSS */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="score-box">
+            <span style="font-size: 1.5rem;">🔥</span>
+            <span id="combo-display" style="color: var(--accent-pink);">0</span>
+        </div>
+        <div class="score-box">
+            <span>收集吉伊:</span>
+            <span id="score-display" style="font-size: 1.4rem; color: var(--text-brown);">0</span>
+            <span>隻 🐻</span>
+        </div>
+    </div>
+
+    <div class="question-area">
+        <div class="character-avatar" id="avatar">🐻</div>
+        <div class="question-card">
+            <div class="question-text" id="question">? x ?</div>
+        </div>
+        <div class="cloud" style="width: 120px; height: 60px; top: 10%; left: -10%;"></div>
+        <div class="cloud" style="width: 180px; height: 80px; top: 60%; right: -20%;"></div>
+        <div class="cloud" style="width: 100px; height: 50px; bottom: 20%; left: 10%;"></div>
+    </div>
+
+    <div class="options-container" id="options-box">
+        <button class="option-btn" onclick="checkAnswer(this)">Option 1</button>
+        <button class="option-btn" onclick="checkAnswer(this)">Option 2</button>
+        <button class="option-btn" onclick="checkAnswer(this)">Option 3</button>
+    </div>
+
+    <div id="feedback-overlay">
+        <div class="feedback-emoji" id="feedback-icon">🎉</div>
+        <div class="feedback-text" id="feedback-msg">挑戰成功！</div>
+    </div>
+
+    <script>
+        // --- 遊戲邏輯 ---
+        let currentAnswer = 0;
+        let score = 0;
+        let combo = 0;
+        
+        // Emoji 設定
+        const happyEmojis = ['🎉', '✨', '💖', '🌈', '🍭', '🐻', '🐰'];
+        const avatars = ['🐻', '🐰', '🐱', '🐹', '🦦']; 
+
+        function initGame() {
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            const num1 = Math.floor(Math.random() * 9) + 1;
+            const num2 = Math.floor(Math.random() * 9) + 1;
+            currentAnswer = num1 * num2;
+
+            document.getElementById('question').innerText = `${num1} × ${num2} = ?`;
+            
+            // 隨機更換角色
+            const randomAvatar = avatars[Math.floor(Math.random() * avatars.length)];
+            document.getElementById('avatar').innerText = randomAvatar;
+
+            // 傳入題目數字，用於產生更聰明的錯誤選項
+            generateOptions(currentAnswer, num1, num2);
+        }
+
+        // 💡 優化：產生更具混淆性的選項
+        function generateOptions(correct, n1, n2) {
+            let options = [correct];
+
+            while (options.length < 3) {
+                let wrong;
+                const strategy = Math.random();
+
+                if (strategy < 0.4) {
+                    // 策略1: 乘數 +- 1 的錯誤答案 (例如 7x8=56，給 7x7=49 或 7x9=63)
+                    const offset = Math.random() > 0.5 ? 1 : -1;
+                    wrong = n1 * (n2 + offset);
+                } else if (strategy < 0.7) {
+                    // 策略2: 十位數混淆 (例如 56 -> 46, 66)
+                    const offset = (Math.random() > 0.5 ? 10 : -10);
+                    wrong = correct + offset;
+                } else {
+                    // 策略3: 隨機小幅度誤差
+                    const offset = Math.floor(Math.random() * 5) + 1;
+                    wrong = correct + (Math.random() > 0.5 ? offset : -offset);
+                }
+
+                // 邊界檢查：確保大於0、不等於正確答案、不重複
+                if (wrong > 0 && wrong !== correct && !options.includes(wrong)) {
+                    options.push(wrong);
+                } else {
+                    // 如果上述策略產生無效數字，就隨機補一個 1-81
+                    let randomFallback = Math.floor(Math.random() * 81) + 1;
+                    if (randomFallback !== correct && !options.includes(randomFallback)) {
+                        options.push(randomFallback);
+                    }
+                }
+            }
+
+            options.sort(() => Math.random() - 0.5);
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, index) => {
+                btn.innerText = options[index];
+                btn.value = options[index];
+                btn.disabled = false;
+                btn.classList.remove('shake');
+            });
+        }
+
+        function checkAnswer(btn) {
+            const selectedValue = parseInt(btn.value);
+            
+            // 防止重複點擊
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            if (selectedValue === currentAnswer) {
+                // --- 答對 ---
+                score++;
+                combo++;
+                updateScore();
+                showFeedback(true);
+            } else {
+                // --- 答錯 ---
+                combo = 0;
+                updateScore();
+                btn.classList.add('shake');
+                if (navigator.vibrate) navigator.vibrate(200);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('combo-display').innerText = combo;
+        }
+
+        function showFeedback(isSuccess) {
+            const overlay = document.getElementById('feedback-overlay');
+            const msg = document.getElementById('feedback-msg');
+            const icon = document.getElementById('feedback-icon');
+
+            // 隨機快樂 Emoji
+            const randomHappy = happyEmojis[Math.floor(Math.random() * happyEmojis.length)];
+            icon.innerText = randomHappy;
+            
+            // 根據 Combo 給予不同正向回饋
+            if (combo >= 10) {
+                msg.innerHTML = "傳說級！<br>大成功！";
+                createConfetti(); // 觸發紙花特效
+            } else if (combo >= 5) {
+                msg.innerHTML = "太強了！<br>連續挑戰成功！";
+            } else {
+                msg.innerHTML = "答對了！<br>挑戰成功！";
+            }
+            
+            overlay.classList.add('active');
+            if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                generateQuestion();
+                // 清除紙花
+                document.querySelectorAll('.confetti').forEach(e => e.remove());
+            }, 1200);
+        }
+
+        // 簡單的紙花特效函式
+        function createConfetti() {
+            const colors = ['#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
